@@ -7,6 +7,7 @@ import {
   DEMO_TASK_STATUSES,
   demoAgents,
   demoBodies,
+  demoBodyBlocks,
   demoDecisions,
   demoDiscussion,
   demoTasks,
@@ -37,9 +38,9 @@ function blocksFromText(id: string, text: string): DeskBlock[] {
 }
 
 export function freshState(): MemoryState {
-  const bodies: Record<string, DeskBlock[] | string> = {};
+  const bodies: Record<string, DeskBlock[] | string> = { ...demoBodyBlocks() };
   for (const [id, text] of Object.entries(demoBodies())) {
-    bodies[id] = blocksFromText(id, text);
+    if (!bodies[id]) bodies[id] = blocksFromText(id, text);
   }
   return {
     decisions: demoDecisions(),

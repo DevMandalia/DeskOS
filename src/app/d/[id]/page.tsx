@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 
 import { BlockList } from "@/components/block-renderer";
 import { DecisionBrief } from "@/components/decision-brief";
+import { DecisionOptions, DecisionSources, DecisionSummary } from "@/components/decision-evidence";
+import { parseDecisionBody, sourceLinks } from "@/lib/decision-evidence";
 import { DecisionPanel } from "@/components/decision-panel";
 import { DemoDesk } from "@/components/demo-desk";
 import { DecisionToolbar } from "@/components/decision-toolbar";
@@ -63,6 +65,8 @@ export default async function DecisionPage({
   const index = ordered.findIndex((r) => r.id === row.id);
   const hrefFor = (target: string) => decisionHref(target, scope);
   const blocks = await getRowBody(row);
+  const evidence = parseDecisionBody(blocks);
+  const sources = sourceLinks(row, evidence);
   const thread = await listDiscussion(row.id);
   const closed = row.lastChoice === "Approve" || row.lastChoice === "Decline";
   const meta = [
@@ -89,6 +93,8 @@ export default async function DecisionPage({
         <h1 className="decision-title">{displayTitle(row.item)}</h1>
         <p className="decision-meta">{meta.join(" · ")}</p>
 
+        <DecisionSummary evidence={evidence} fallbackUpdated={null} />
+
         <section className="verdict decision-object" aria-label="Decision needed">
           <p className="kicker">Decision needed</p>
           <p className="verdict-need">{row.decisionNeeded ?? "No decision text."}</p>
@@ -100,7 +106,9 @@ export default async function DecisionPage({
             </p>
           ) : null}
         </section>
-        <DecisionBrief row={row} />
+        <DecisionOptions evidence={evidence} />
+        <DecisionBrief row={row} hideOptions={evidence.options.length > 0} />
+        <DecisionSources links={sources.links} paths={sources.paths} />
 
         <DecisionPanel
           row={row}
@@ -117,12 +125,12 @@ export default async function DecisionPage({
           ownerTurn={!closed && (thread.length === 0 || nextSpeaker(thread) === "owner")}
         />
 
-        {blocks.length > 0 ? (
+        {evidence.rest.length > 0 ? (
           <section className="page-body" aria-labelledby="details-title">
             <h2 id="details-title" className="page-body-title">
               Details
             </h2>
-            <BlockList blocks={blocks} />
+            <BlockList blocks={evidence.rest} />
           </section>
         ) : null}
       </article>

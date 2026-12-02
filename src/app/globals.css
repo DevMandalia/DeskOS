@@ -4700,3 +4700,158 @@ html[data-theme="dark"] .decision-object .verdict-next {
     display: none !important;
   }
 }
+
+/* ---- Dec 2 fix 3: phone header and decision dock ---- */
+.account-icon,
+.account-sr {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  /* Compact header: menu, brand, waiting count, chat, account. Focus mode is a desktop control. */
+  .site-header .focus-toggle {
+    display: none;
+  }
+
+  .site-header-inner {
+    flex-wrap: nowrap;
+    min-width: 0;
+  }
+
+  .site-header-start {
+    min-width: 0;
+    flex: 0 1 auto;
+  }
+
+  .site-header-end {
+    flex: 0 0 auto;
+    gap: 6px;
+  }
+
+  .brand-name {
+    white-space: nowrap;
+  }
+
+  .waiting-pill {
+    white-space: nowrap;
+    height: 32px;
+    padding: 0 10px;
+  }
+
+  .account-btn {
+    min-width: 40px;
+    min-height: 40px;
+    padding: 0 8px;
+    justify-content: center;
+  }
+
+  .account-label,
+  .account-caret {
+    display: none;
+  }
+
+  .account-icon {
+    display: block;
+  }
+
+  .account-sr {
+    display: inline;
+  }
+}
+
+@media (max-width: 1023px) {
+  /* The chat bar stays, and the decision dock sits directly above it, never under it. */
+  .app:has(.decide-dock) .phone-ask {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    margin: 0;
+    height: calc(var(--phone-ask-h, 66px) + env(safe-area-inset-bottom));
+    box-sizing: border-box;
+  }
+
+  .app:has(.decide-dock) .decide-dock {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(var(--phone-ask-h, 66px) + env(safe-area-inset-bottom));
+    z-index: 41;
+    margin: 0;
+    padding: 10px 12px;
+    background: var(--surface, var(--ds-card));
+    border-top: 1px solid var(--border, var(--ds-border));
+  }
+
+  .app:has(.decide-dock) .decide-dock .action-bar {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  .app:has(.decide-dock) .decide-dock .btn {
+    flex: 1 1 0;
+    min-height: 44px;
+    min-width: 0;
+  }
+
+  .app:has(.decide-dock) .app-main {
+    padding-bottom: calc(var(--phone-ask-h, 66px) + 96px + env(safe-area-inset-bottom));
+  }
+}
+
+
+/* ---- Dec 2 fix 1: self-contained decision pages ---- */
+.decision-summary {
+  margin: 20px 0 0;
+  padding: 16px 18px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius);
+  background: var(--ds-card);
+  display: grid;
+  gap: 8px;
+}
+.decision-summary .block-list p { margin: 0; line-height: 1.55; }
+.decision-summary-updated { margin: 0; font-size: 13px; color: var(--ds-secondary); }
+.needs-confirm {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: calc(var(--ds-radius) - 4px);
+  border: 1px solid var(--ds-orange);
+  background: color-mix(in srgb, var(--ds-orange) 10%, transparent);
+  line-height: 1.5;
+}
+.needs-confirm-label { font-weight: 650; margin-right: 6px; }
+
+.decision-options { margin: 20px 0 0; }
+.option-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: 1fr; }
+@media (min-width: 720px) {
+  .option-grid-2 { grid-template-columns: 1fr 1fr; }
+  .option-grid-3 { grid-template-columns: repeat(3, 1fr); }
+}
+.option-card {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius);
+  background: var(--ds-card);
+  min-width: 0;
+}
+.option-label { margin: 0; font-size: 17px; font-weight: 650; line-height: 1.3; }
+.option-image { display: block; border-radius: calc(var(--ds-radius) - 4px); overflow: hidden; border: 1px solid var(--ds-border); }
+.option-image img { display: block; width: 100%; height: auto; }
+.option-text .block-list p { margin: 0; line-height: 1.5; color: var(--ds-text); }
+.option-links, .decision-sources ul { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; }
+.option-links a, .decision-sources a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--ds-border-hover); }
+
+.decision-sources {
+  margin: 16px 0 0;
+  padding: 12px 14px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius);
+  display: grid;
+  gap: 8px;
+}
+.decision-sources ul { list-style: none; padding: 0; flex-direction: column; }
+.decision-sources code { font-family: var(--font-ibm-plex-mono), monospace; font-size: 12.5px; word-break: break-all; color: var(--ds-secondary); }

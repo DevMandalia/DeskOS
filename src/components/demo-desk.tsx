@@ -6,6 +6,9 @@ import { usePathname } from "next/navigation";
 
 import { BoardView } from "@/components/board-view";
 import { DecisionBrief } from "@/components/decision-brief";
+import { DecisionOptions, DecisionSources, DecisionSummary } from "@/components/decision-evidence";
+import { parseDecisionBody, sourceLinks } from "@/lib/decision-evidence";
+import { demoBodyBlocks } from "@/lib/seed";
 import { DecisionPanel } from "@/components/decision-panel";
 import { DeskList } from "@/components/index-view";
 import { demoBanner } from "@/lib/demo-mode";
@@ -206,11 +209,22 @@ function DemoDecision({ rows, id, scope }: { rows: BriefRow[]; id: string; scope
       </p>
       <h1 className="decision-title">{displayTitle(row.item)}</h1>
       <p className="decision-meta">{meta.join(" · ")}</p>
-      <section className="verdict decision-object" aria-label="Decision needed">
-        <p className="kicker">Decision needed</p>
-        <p className="verdict-need">{row.decisionNeeded ?? "No decision text."}</p>
-      </section>
-      <DecisionBrief row={row} />
+      {(() => {
+        const evidence = parseDecisionBody(demoBodyBlocks()[row.id] ?? []);
+        const sources = sourceLinks(row, evidence);
+        return (
+          <>
+            <DecisionSummary evidence={evidence} fallbackUpdated={null} />
+            <section className="verdict decision-object" aria-label="Decision needed">
+              <p className="kicker">Decision needed</p>
+              <p className="verdict-need">{row.decisionNeeded ?? "No decision text."}</p>
+            </section>
+            <DecisionOptions evidence={evidence} />
+            <DecisionBrief row={row} hideOptions={evidence.options.length > 0} />
+            <DecisionSources links={sources.links} paths={sources.paths} />
+          </>
+        );
+      })()}
       <DecisionPanel
         row={row}
         prevHref={prev ? decisionHref(prev.id, scope) : null}

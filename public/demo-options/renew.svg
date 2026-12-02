@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#0f172a"/>
+  <rect x="48" y="48" width="544" height="264" rx="16" fill="#1e293b"/>
+  <text x="320" y="150" text-anchor="middle" font-family="Georgia, serif" font-size="28" fill="#e2e8f0">acme.example</text>
+  <text x="320" y="200" text-anchor="middle" font-family="system-ui, sans-serif" font-size="18" fill="#94a3b8">Renew for one year · $14</text>
+  <rect x="230" y="230" width="180" height="40" rx="20" fill="#22c55e"/>
+  <text x="320" y="256" text-anchor="middle" font-family="system-ui, sans-serif" font-size="16" font-weight="600" fill="#052e16">Renew</text>
+</svg>

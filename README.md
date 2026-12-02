@@ -159,3 +159,15 @@ Not in this release:
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+## Decision page convention
+
+A decision page should be decidable without leaving it. The desk reads these sections from the item body (headings of any level; everything else renders under Details):
+
+| Heading | What goes under it | Rendered as |
+| --- | --- | --- |
+| `What this is and why it matters now` (or `Summary`) | 2–3 sentences. Optional lines `Last updated YYYY-MM-DD` and `Needs confirm: <open question>` | Summary card at the top; Needs confirm as a flagged line |
+| `Option <label>` (one per option, e.g. `Option Renew for a year at $14`) | An image block (upload or a stable image URL), an optional sentence, and links | Option cards side by side (stacked on phones) |
+| `Links & sources` | Bulleted links or bookmarks | Links & sources block |
+
+Every page also gets a Links & sources block built from the `Source` field (URLs become links; file paths show as text), a parent decision when one is set, and an "Open in Notion" / "Open source" link when the item URL is `http(s)`. The Acme demo bodies in `src/lib/seed.ts` follow this convention; the domain-renewal example includes option images under `public/demo-options/`.

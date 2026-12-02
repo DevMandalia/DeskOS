@@ -7,6 +7,7 @@ import {
   DEMO_TASK_STATUSES,
   demoAgents,
   demoBodies,
+  demoBodyBlocks,
   demoDecisions,
   demoTasks,
 } from "@/lib/seed";
@@ -236,9 +237,12 @@ function seedIfEmpty(db: DatabaseSync): void {
   }
   const bodies = demoBodies();
   for (const d of demoDecisions()) {
-    const body = bodies[d.id]
-      ? JSON.stringify([{ id: `${d.id}-p`, type: "paragraph", rich: spansFromPlain(bodies[d.id]) } satisfies DeskBlock])
-      : null;
+    const structured = demoBodyBlocks()[d.id];
+    const body = structured
+      ? JSON.stringify(structured)
+      : bodies[d.id]
+        ? JSON.stringify([{ id: `${d.id}-p`, type: "paragraph", rich: spansFromPlain(bodies[d.id]) } satisfies DeskBlock])
+        : null;
     db.prepare(
       `INSERT INTO decisions (id, url, item, project, status, owner, owner_color, decision_needed, next_step, source, reply, last_updated, last_choice, raised_by_id, raised_by_name, parent_id, parent_name, body_json, brief_json, created_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,

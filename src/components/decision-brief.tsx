@@ -1,24 +1,10 @@
-import { BriefOverrides } from "@/components/brief-overrides";
 import {
-  isOverdueYmd,
-  showIncompleteBriefTag,
   splitReasonLabel,
   timeoutClassOn,
   timeoutNoticeTomorrow,
   todayYmd,
 } from "../../contract";
 import type { BriefRow } from "@/lib/types";
-
-const DOOR_LABEL = {
-  two_way: "Two-way door (reversible)",
-  one_way: "One-way door (hard to reverse)",
-} as const;
-
-const COST_LABEL = {
-  low: "Low",
-  medium: "Medium",
-  high: "High",
-} as const;
 
 export function parkRevisitLabel(
   row: Pick<BriefRow, "revisitAt" | "status" | "revisitState">,
@@ -33,29 +19,12 @@ export function decisionTags(row: BriefRow, today = todayYmd(), waitingStatus = 
   if (row.revisitState === "expired") tags.push("Revisit");
   if (row.needsSplit) tags.push("Needs split");
   if (
-    showIncompleteBriefTag(
-      {
-        options: row.options ?? null,
-        recommendation: row.recommendation ?? null,
-        doorType: row.doorType ?? null,
-        costOfDelay: row.costOfDelay ?? null,
-        deadline: row.deadline ?? null,
-      },
-      row.createdAt,
-    )
-  ) {
-    tags.push("Incomplete brief");
-  }
-  if (isOverdueYmd(row.deadline ?? null, today)) tags.push("Overdue");
-  if (
     timeoutClassOn() &&
     timeoutNoticeTomorrow(row, today, waitingStatus, { classOn: true })
   ) {
     tags.push("Defaults tomorrow");
   }
   if (row.appliedBy === "timeout") tags.push("Default on timeout");
-  if (row.costOfDelay) tags.push(`${COST_LABEL[row.costOfDelay]} delay`);
-  if (row.doorType) tags.push(row.doorType === "one_way" ? "One-way" : "Two-way");
   return tags;
 }
 
@@ -78,14 +47,14 @@ export function DecisionBrief({
   row,
   essentialsOnly = false,
   waitingStatus = "Waiting on you",
+  hideOptions = false,
 }: {
   row: BriefRow;
   essentialsOnly?: boolean;
   waitingStatus?: string;
+  hideOptions?: boolean;
 }) {
   const park = parkRevisitLabel(row);
-  const def = row.defaultIfNoAnswer;
-  const showDefault = Boolean(def && row.deadline);
   if (essentialsOnly) {
     if (row.revisitState === "expired") {
       return (
@@ -99,32 +68,19 @@ export function DecisionBrief({
     return (
       <div className="decision-brief decision-brief-lite">
         <DecisionTags row={row} waitingStatus={waitingStatus} />
-        {row.doorType || row.costOfDelay || row.deadline ? (
-          <dl>
-            {row.doorType ? (
-              <div className="decision-brief-row">
-                <dt>Door</dt>
-                <dd>{DOOR_LABEL[row.doorType]}</dd>
-              </div>
-            ) : null}
-            {row.costOfDelay ? (
-              <div className="decision-brief-row">
-                <dt>Cost of delay</dt>
-                <dd>{COST_LABEL[row.costOfDelay]}</dd>
-              </div>
-            ) : null}
-            {row.deadline ? (
-              <div className="decision-brief-row">
-                <dt>Deadline</dt>
-                <dd>{row.deadline}</dd>
-              </div>
-            ) : null}
-          </dl>
-        ) : null}
-        <BriefOverrides row={row} />
       </div>
     );
   }
+
+  const hasContent =
+    decisionTags(row, todayYmd(), waitingStatus).length > 0 ||
+    row.needsSplit ||
+    row.revisitState === "expired" ||
+    row.appliedBy === "timeout" ||
+    (row.options?.length && !hideOptions) ||
+    row.recommendation ||
+    park;
+  if (!hasContent) return null;
 
   return (
     <div className="decision-brief">
@@ -143,7 +99,7 @@ export function DecisionBrief({
         </p>
       ) : null}
       <dl>
-        {row.options?.length ? (
+        {row.options?.length && !hideOptions ? (
           <div className="decision-brief-row">
             <dt>Options</dt>
             <dd>
@@ -161,33 +117,6 @@ export function DecisionBrief({
             <dd>{row.recommendation}</dd>
           </div>
         ) : null}
-        {row.doorType ? (
-          <div className="decision-brief-row">
-            <dt>Door</dt>
-            <dd>{DOOR_LABEL[row.doorType]}</dd>
-          </div>
-        ) : null}
-        {row.costOfDelay ? (
-          <div className="decision-brief-row">
-            <dt>Cost of delay</dt>
-            <dd>{COST_LABEL[row.costOfDelay]}</dd>
-          </div>
-        ) : null}
-        {row.deadline ? (
-          <div className="decision-brief-row">
-            <dt>Deadline</dt>
-            <dd>{row.deadline}</dd>
-          </div>
-        ) : null}
-        {showDefault && def ? (
-          <div className="decision-brief-row">
-            <dt>If no answer</dt>
-            <dd>
-              If no answer by {row.deadline}, default is {def.choice}
-              {def.note ? ` — ${def.note}` : ""}.
-            </dd>
-          </div>
-        ) : null}
         {park ? (
           <div className="decision-brief-row">
             <dt>Parked until</dt>
@@ -195,7 +124,6 @@ export function DecisionBrief({
           </div>
         ) : null}
       </dl>
-      <BriefOverrides row={row} />
     </div>
   );
 }

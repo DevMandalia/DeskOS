@@ -52,7 +52,12 @@ export function AccountMenu({ children }: { children: ReactNode }) {
         aria-controls={panelId}
         onClick={() => setOpen((value) => !value)}
       >
-        Account
+        <span className="account-label">Account</span>
+        <svg className="account-icon" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+          <circle cx="9" cy="6.5" r="3" fill="none" stroke="currentColor" strokeWidth="1.5" />
+          <path d="M3.5 15.5c.8-2.8 3-4.2 5.5-4.2s4.7 1.4 5.5 4.2" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+        </svg>
+        <span className="sr-only account-sr">Account</span>
         <span className="account-caret" aria-hidden="true">
           ▾
         </span>

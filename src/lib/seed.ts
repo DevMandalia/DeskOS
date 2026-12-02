@@ -1,6 +1,8 @@
 import { hashSecret } from "@/lib/keys";
 import { STATUS } from "@/lib/decide";
-import type { Agent, Decision, DiscussionMessage } from "@/lib/types";
+import { withBasePath } from "@/lib/base-path";
+import { spansFromPlain } from "@/lib/rich";
+import type { Agent, Decision, DeskBlock, DiscussionMessage } from "@/lib/types";
 import type { Task } from "@/lib/tasks/types";
 
 /** Demo API keys. Obvious fakes; never used outside DESK_DEMO / memory seed. */
@@ -361,3 +363,49 @@ export function demoBodies(): Record<string, string> {
       "Parked in September with a 1 October revisit. The date passed; the desk is asking again.",
   };
 }
+
+function P(id: string, text: string): DeskBlock {
+  return { id, type: "paragraph", rich: spansFromPlain(text) };
+}
+function H(id: string, text: string): DeskBlock {
+  return { id, type: "heading_2", rich: spansFromPlain(text) };
+}
+function Img(id: string, url: string, caption: string): DeskBlock {
+  return { id, type: "image", url, caption };
+}
+
+/** Page bodies in the decision-page convention (Summary, Option…, Links & sources). */
+export function demoBodyBlocks(): Record<string, DeskBlock[]> {
+  const texts = demoBodies();
+  const rows = Object.fromEntries(demoDecisions().map((r) => [r.id, r]));
+  const out: Record<string, DeskBlock[]> = {};
+  for (const [id, text] of Object.entries(texts)) {
+    const row = rows[id];
+    const k = id.slice(0, 8);
+    const blocks: DeskBlock[] = [
+      H(`${k}-hs`, "What this is and why it matters now"),
+      P(`${k}-s`, text),
+      P(`${k}-lu`, "Last updated 2026-11-08"),
+    ];
+    const options = row?.options ?? [];
+    const images: Record<string, { url: string; caption: string } | undefined> = {};
+    if (id === DEMO_DECISION_IDS.renew) {
+      images[options[0] ?? ""] = {
+        url: withBasePath("/demo-options/renew.svg"),
+        caption: "Renew acme.example for one year",
+      };
+      images[options[1] ?? ""] = {
+        url: withBasePath("/demo-options/lapse.svg"),
+        caption: "Let the registration lapse",
+      };
+    }
+    for (const [n, label] of options.entries()) {
+      blocks.push(H(`${k}-o${n}`, `Option ${label}`));
+      const img = images[label];
+      if (img) blocks.push(Img(`${k}-o${n}i`, img.url, img.caption));
+    }
+    out[id] = blocks;
+  }
+  return out;
+}
+
