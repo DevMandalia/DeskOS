@@ -102,6 +102,12 @@ Pick adapters with env vars. **Nothing in `src/lib`, `src/app`, or `src/componen
 
 Notion is an **optional example** adapter (`adapters/notion`). See `adapters/notion/README.md`.
 
+## Feedback
+
+`/feedback` lists work finished since you last checked (Night Lab, merged PRs, deploys, design and content, closed decisions). Each item has a one-line what/why, the owning agent, the date, and a link or screenshot. You can leave a note and tag **Good / Change / Revert / Overkill**. **Mark all checked** hides those items until new work lands; **Show earlier** brings them back. No priority chips.
+
+Agents report finished work with `POST /api/v1/feedback` (`title`, optional `why`, `kind`, `link`, `at`). They poll `GET /api/v1/feedback?since=…` for the owner's tags and notes. On a disk the desk stores this in `data/feedback.json`; in demo or on Vercel it stays in memory (swap in a database the same way as the other adapters if you need it to last). A tagged item also fires the agent's optional HMAC webhook as `{ type: "desk_feedback", … }`.
+
 ## Optional chat
 
 The right-hand agent chat is off unless you set `CHAT_COMPLETIONS_URL` to an OpenAI-compatible completions endpoint. The static demo never turns it on.
@@ -134,6 +140,15 @@ curl -sS -X POST "$DESK/api/v1/tasks" \
 # list_items
 curl -sS "$DESK/api/v1/items" -H "Authorization: Bearer $DESK_TOKEN"
 
+# report_done (shows on the owner's Feedback page)
+curl -sS -X POST "$DESK/api/v1/feedback" \
+  -H "Authorization: Bearer $DESK_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Pricing page refresh is live","why":"Shorter plan names.","kind":"deploy"}'
+
+# feedback_followups
+curl -sS "$DESK/api/v1/feedback?since=2026-12-01T00:00:00Z" -H "Authorization: Bearer $DESK_TOKEN"
+
 # get_verdict (poll)
 curl -sS "$DESK/api/v1/decisions/$ID/verdict" -H "Authorization: Bearer $DESK_TOKEN"
 
@@ -144,7 +159,7 @@ curl -sS -X POST "$DESK/api/v1/decisions/$ID/replies" \
   -d '{"message":"Cost is $14. Recommend yes."}'
 ```
 
-There is **no shared desk webhook**. Optional per-agent HMAC webhooks fire on Approve / Decline / Park (`X-Desk-Signature: sha256=…`). The payload may include `revisit_at`. Optional owner email / Slack alerts are separate.
+There is **no shared desk webhook**. Optional per-agent HMAC webhooks fire on Approve / Decline / Park and on Feedback tags (`type: "desk_feedback"`) (`X-Desk-Signature: sha256=…`). The payload may include `revisit_at`. Optional owner email / Slack alerts are separate.
 
 MCP: `dist/deskos.mcpb` (stdio). User config is desk URL + agent token. Tools: `raise_decision`, `add_task`, `list_items`, `get_verdict`, `reply_discussion`, `add_chat`, `list_chats`, `update_chat`. Pack with `npm run mcp:pack`. Verify locally with `npm run mcp:test`. Pointers only — no scrape, no transcripts.
 

@@ -10,6 +10,7 @@ body {
   min-height: 100%;
   background: var(--bg);
   color: var(--text);
+  overflow-x: clip; /* 100vw + classic scrollbar must not slide the page sideways */
 }
 
 body {
@@ -4855,3 +4856,252 @@ html[data-theme="dark"] .decision-object .verdict-next {
 }
 .decision-sources ul { list-style: none; padding: 0; flex-direction: column; }
 .decision-sources code { font-family: var(--font-ibm-plex-mono), monospace; font-size: 12.5px; word-break: break-all; color: var(--ds-secondary); }
+
+/* ------------------------------------------------------------------ */
+/* Feedback: done since you last checked. Tag after the fact.           */
+/* ------------------------------------------------------------------ */
+
+.fb {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 48rem;
+}
+
+.fb-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.fb-mark {
+  background: var(--object-2);
+  color: var(--on-object);
+  border: 1px solid transparent;
+  font-weight: 500;
+}
+
+.fb-mark:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.fb-toggle {
+  color: var(--text-muted);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.fb-toggle:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+.fb-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.fb-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.fb-meta {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.fb-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.fb-why {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 15px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.fb-shot {
+  display: block;
+  margin-top: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  max-width: 22rem;
+  background: var(--surface-2);
+}
+
+.fb-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 14rem;
+  object-fit: cover;
+  object-position: top;
+}
+
+.fb-links,
+.fb-source {
+  margin: 0;
+  font-size: 14px;
+}
+
+.fb-links a {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.fb-links a:hover {
+  text-decoration: underline;
+}
+
+.fb-source {
+  color: var(--text-muted);
+  font-family: var(--font-ibm-plex-mono), ui-monospace, monospace;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.fb-react {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.fb-tag {
+  appearance: none;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.fb-tag:hover {
+  border-color: var(--border-hover);
+}
+
+.fb-tag:focus-visible,
+.fb-mark:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.fb-tag-on {
+  background: var(--object-2);
+  border-color: var(--object-2);
+  color: var(--on-object);
+}
+
+.fb-tag-good.fb-tag-on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.fb-note-open {
+  font-size: 14px;
+  min-height: 40px;
+  padding: 0 4px;
+}
+
+.fb-note {
+  display: flex;
+  flex-direction: column;
+}
+
+.fb-textarea {
+  width: 100%;
+  min-height: 84px;
+  font-size: 16px;
+  resize: vertical;
+}
+
+.fb-note-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 10px;
+}
+
+.fb-saved {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.fb-error {
+  margin: 0;
+  font-size: 14px;
+  color: var(--danger);
+}
+
+.fb-earlier {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.fb-earlier .home-h2 {
+  margin: 0;
+}
+
+@media (max-width: 640px) {
+  .fb-item {
+    padding: 16px;
+  }
+
+  .fb-shot {
+    max-width: 100%;
+  }
+
+  .fb-react {
+    gap: 6px;
+  }
+
+  .fb-tag {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 6px;
+  }
+
+  .fb-note-open {
+    flex-basis: 100%;
+    text-align: left;
+  }
+}

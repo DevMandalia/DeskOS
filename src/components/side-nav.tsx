@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { FocusToggle } from "@/components/focus-toggle";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { BATCH_HREF, BOARD_HREF, CHATS_HREF, HOME_HREF, REVIEW_HREF, STATS_HREF, type DeskScope, type NavModel } from "@/lib/nav";
+import { BATCH_HREF, BOARD_HREF, CHATS_HREF, FEEDBACK_HREF, HOME_HREF, REVIEW_HREF, STATS_HREF, type DeskScope, type NavModel } from "@/lib/nav";
 
 const SETTINGS_HREF = "/settings";
 
@@ -16,14 +16,16 @@ export function SideNav({
   currentId,
   home = false,
   board = false,
+  feedback = false,
 }: {
   nav: NavModel;
   scope: DeskScope;
   currentId?: string | null;
   home?: boolean;
   board?: boolean;
+  feedback?: boolean;
 }) {
-  const page = home || board;
+  const page = home || board || feedback;
   return (
     <nav className="side-nav-inner" aria-label="Desk">
       <p className="side-brand">
@@ -44,6 +46,14 @@ export function SideNav({
           aria-current={board ? "page" : undefined}
         >
           <span className="side-link-name">Board</span>
+        </Link>
+        <Link
+          href={FEEDBACK_HREF}
+          className={`side-link side-home side-feedback ${feedback ? "side-link-active" : ""}`}
+          aria-current={feedback ? "page" : undefined}
+        >
+          <span className="side-link-name">Feedback</span>
+          <span className="side-link-note">Done since</span>
         </Link>
       </div>
       <div className="side-section">

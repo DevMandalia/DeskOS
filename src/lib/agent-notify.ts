@@ -39,7 +39,20 @@ export type SplitRequestEvent = {
   agent_id: string | null;
 };
 
-export type AgentEvent = VerdictEvent | SplitRequestEvent;
+/** The owner tagged or noted something this agent finished (Feedback page). */
+export type FeedbackEvent = {
+  type: "desk_feedback";
+  item_id: string;
+  title: string;
+  kind: string;
+  tag: string | null;
+  note: string;
+  ask: string;
+  link: string | null;
+  at: string;
+};
+
+export type AgentEvent = VerdictEvent | SplitRequestEvent | FeedbackEvent;
 
 export function verdictEvent(
   row: Decision,
