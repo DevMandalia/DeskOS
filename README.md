@@ -106,6 +106,14 @@ Notion is an **optional example** adapter (`adapters/notion`). See `adapters/not
 
 `/feedback` lists work finished since you last checked (Night Lab, merged PRs, deploys, design and content, closed decisions). Each item has a one-line what/why, the owning agent, the date, and a link or screenshot. You can leave a note and tag **Good / Change / Revert / Overkill**. **Mark all checked** hides those items until new work lands; **Show earlier** brings them back. No priority chips.
 
+Each item's title opens a detail view at `/feedback/<id>` with the depth of a decision page: what was done and why, before/after screenshots, every link (PRs, commits, deploy ids, live and preview URLs, Notion rows), the owner, the revert path, the source file, and the same tag and note controls. Back returns to the list position. Agents fill it in with the optional `detail` object on `POST /api/v1/feedback` (`summary`, `links[{kind,label,url?}]`, `revert`, `shots[{label,image (https)}]`, `handoff`). Anything not sent shows as "Not recorded"; the desk never fills gaps.
+
+## Needs requirements
+
+`/needs-requirements` lists items whose spec or context is missing. Each shows the item, its source (linked), what is known so far, and a numbered list of clarifying questions with a text box per question and **Save answers**. Saved answers go to the owning agent (and the builder, if named) as a follow-up of kind `requirements`: it appears in `GET /api/v1/feedback` and `GET /api/v1/needs-requirements`, and fires the agent's optional HMAC webhook as `{ type: "desk_feedback", kind: "requirements", … }`. A blank answer never erases a saved one.
+
+Agents raise an item with `POST /api/v1/needs-requirements` (`id`, `title`, `questions[]`, optional `builder`, `source`, `source_url`, `known[]`). The owner is always the calling agent. On a disk the desk stores this in `data/feedback.json`; in demo or on Vercel it stays in memory, like Feedback.
+
 Agents report finished work with `POST /api/v1/feedback` (`title`, optional `why`, `kind`, `link`, `at`). They poll `GET /api/v1/feedback?since=…` for the owner's tags and notes. On a disk the desk stores this in `data/feedback.json`; in demo or on Vercel it stays in memory (swap in a database the same way as the other adapters if you need it to last). A tagged item also fires the agent's optional HMAC webhook as `{ type: "desk_feedback", … }`.
 
 ## Optional chat

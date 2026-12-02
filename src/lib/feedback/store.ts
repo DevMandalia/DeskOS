@@ -11,8 +11,11 @@ import {
   type FeedbackEntry,
   type FeedbackFollowUp,
   type FeedbackState,
+  type RequirementsAnswers,
+  type RequirementsItem,
+  requirementsItemFromUnknown,
 } from "../../../contract";
-import { demoDoneItems } from "@/lib/feedback/seed";
+import { demoDoneItems, demoRequirementsItems } from "@/lib/feedback/seed";
 
 /**
  * Feedback store: done items reported by agents, the owner's tags/notes,
@@ -26,12 +29,19 @@ export type FeedbackData = {
   items: DoneItem[];
   state: FeedbackState;
   followUps: FeedbackFollowUp[];
+  /** Needs requirements: items with no spec yet, and the owner's saved answers by item id. */
+  requirements: RequirementsItem[];
+  requirementsAnswers: Record<string, RequirementsAnswers>;
 };
 
 const g = globalThis as unknown as { __deskFeedback?: FeedbackData };
 
 function fresh(): FeedbackData {
-  return { items: isDemoMode() ? demoDoneItems(new Date()) : [], state: emptyFeedbackState(), followUps: [] };
+  return { items: isDemoMode() ? demoDoneItems(new Date()) : [], state: emptyFeedbackState(),
+    followUps: [],
+    requirements: isDemoMode() ? demoRequirementsItems(new Date()) : [],
+    requirementsAnswers: {},
+  };
 }
 
 function memoryBacked(): boolean {
@@ -53,6 +63,8 @@ export async function loadFeedback(): Promise<FeedbackData> {
       items: (raw.items ?? []).map(doneItemFromUnknown).filter((i): i is DoneItem => Boolean(i)),
       state: { ...emptyFeedbackState(), ...(raw.state ?? {}) },
       followUps: Array.isArray(raw.followUps) ? raw.followUps : [],
+      requirements: (raw.requirements ?? []).map(requirementsItemFromUnknown).filter((i): i is RequirementsItem => Boolean(i)),
+      requirementsAnswers: raw.requirementsAnswers ?? {},
     };
   } catch {
     return fresh();
@@ -98,4 +110,26 @@ export async function followUpsFor(agentName: string, since?: string | null): Pr
   return data.followUps
     .filter((f) => f.bot.trim().toLowerCase() === name && (!since || f.at > since))
     .sort((a, b) => a.at.localeCompare(b.at));
+}
+
+/** Agents raise an item that needs requirements (POST /api/v1/needs-requirements). Same id replaces the item, never its answers. */
+export async function addRequirementsItem(item: RequirementsItem): Promise<RequirementsItem> {
+  const data = await loadFeedback();
+  data.requirements = [item, ...data.requirements.filter((i) => i.id !== item.id)].slice(0, 200);
+  await saveData(data);
+  return item;
+}
+
+export async function listRequirements(): Promise<{ item: RequirementsItem; saved: RequirementsAnswers | null }[]> {
+  const data = await loadFeedback();
+  return [...data.requirements]
+    .sort((a, b) => b.at.localeCompare(a.at))
+    .map((item) => ({ item, saved: data.requirementsAnswers[item.id] ?? null }));
+}
+
+export async function saveRequirementsAnswers(answers: RequirementsAnswers, followUps: FeedbackFollowUp[]): Promise<void> {
+  const data = await loadFeedback();
+  data.requirementsAnswers[answers.id] = answers;
+  data.followUps.push(...followUps);
+  await saveData(data);
 }

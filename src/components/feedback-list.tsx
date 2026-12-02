@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 
+import { FeedbackDetailBody, type DetailShot } from "@/components/feedback-detail";
 import { withBasePath } from "@/lib/base-path";
 import {
   FEEDBACK_KIND_LABEL,
@@ -24,6 +25,8 @@ const TAG_HINT: Record<FeedbackTag, string> = {
   Overkill: "Too much",
 };
 
+const SCROLL_KEY = "desk-feedback-scroll";
+
 export function FeedbackList({
   fresh,
   earlier,
@@ -34,6 +37,12 @@ export function FeedbackList({
   entries: Record<string, FeedbackEntry>;
 }) {
   const router = useRouter();
+  // Coming back from an item's detail view: put the list where it was.
+  useLayoutEffect(() => {
+    const [at, y] = (window.sessionStorage.getItem(SCROLL_KEY) ?? "").split(":").map(Number);
+    window.sessionStorage.removeItem(SCROLL_KEY);
+    if (y > 0 && Date.now() - at < 30 * 60_000) window.scrollTo(0, y);
+  }, []);
   const [showEarlier, setShowEarlier] = useState(false);
   const [marking, setMarking] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -89,7 +98,18 @@ export function FeedbackList({
   );
 }
 
-function FeedbackItem({ item, entry }: { item: FeedbackCard; entry: FeedbackEntry | null }) {
+export function FeedbackItem({
+  item,
+  entry,
+  detail = false,
+  shots = [],
+}: {
+  item: FeedbackCard;
+  entry: FeedbackEntry | null;
+  detail?: boolean;
+  shots?: DetailShot[];
+}) {
+  const router = useRouter();
   const [saved, setSaved] = useState<FeedbackEntry | null>(entry);
   const [tag, setTag] = useState<FeedbackTag | null>(entry?.tag ?? null);
   const [note, setNote] = useState(entry?.note ?? "");
@@ -113,6 +133,8 @@ function FeedbackItem({ item, entry }: { item: FeedbackCard; entry: FeedbackEntr
     }
     const { entry: next } = (await res.json()) as { entry: FeedbackEntry };
     setSaved(next);
+    // The list behind this page must show the new tag when Back returns to it.
+    if (detail) router.refresh();
     setNoteOpen(false);
   }
 
@@ -124,7 +146,7 @@ function FeedbackItem({ item, entry }: { item: FeedbackCard; entry: FeedbackEntr
 
   const internal = item.link?.startsWith("/");
   return (
-    <li className="fb-item">
+    <li id={`fb-${item.id}`} className={`fb-item ${detail ? "fb-detail" : ""}`}>
       <p className="fb-meta">
         <span>{FEEDBACK_KIND_LABEL[item.kind]}</span>
         <span aria-hidden="true">·</span>
@@ -132,27 +154,33 @@ function FeedbackItem({ item, entry }: { item: FeedbackCard; entry: FeedbackEntr
         <span aria-hidden="true">·</span>
         <time dateTime={item.at}>{feedbackDayLabel(item.at)}</time>
       </p>
-      <h3 className="fb-title">{item.title}</h3>
-      {item.why ? <p className="fb-why">{item.why}</p> : null}
-      {item.imageUrl ? (
-        <a className="fb-shot" href={item.imageUrl.startsWith("/") ? withBasePath(item.imageUrl) : item.imageUrl} target="_blank" rel="noreferrer">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={item.imageUrl.startsWith("/") ? withBasePath(item.imageUrl) : item.imageUrl} alt={`Screenshot: ${item.title}`} loading="lazy" />
-        </a>
-      ) : null}
-      {item.link ? (
-        <p className="fb-links">
-          {internal ? (
-            <Link href={item.link}>{item.linkLabel ?? "Open"} →</Link>
-          ) : (
-            <a href={item.link} target="_blank" rel="noreferrer">
-              {item.linkLabel ?? linkLabel(item.link)} ↗
-            </a>
-          )}
-        </p>
-      ) : item.source && !item.imageUrl ? (
-        <p className="fb-source">{item.source}</p>
-      ) : null}
+      <h3 className="fb-title">{detail ? item.title : <Link href={`/feedback/${item.id}`} onClick={() => window.sessionStorage.setItem(SCROLL_KEY, `${Date.now()}:${window.scrollY}`)}>{item.title}</Link>}</h3>
+      {detail ? (
+        <FeedbackDetailBody item={item} shots={shots} />
+      ) : (
+        <>
+        {item.why ? <p className="fb-why">{item.why}</p> : null}
+        {item.imageUrl ? (
+          <a className="fb-shot" href={item.imageUrl.startsWith("/") ? withBasePath(item.imageUrl) : item.imageUrl} target="_blank" rel="noreferrer">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={item.imageUrl.startsWith("/") ? withBasePath(item.imageUrl) : item.imageUrl} alt={`Screenshot: ${item.title}`} loading="lazy" />
+          </a>
+        ) : null}
+        {item.link ? (
+          <p className="fb-links">
+            {internal ? (
+              <Link href={item.link}>{item.linkLabel ?? "Open"} →</Link>
+            ) : (
+              <a href={item.link} target="_blank" rel="noreferrer">
+                {item.linkLabel ?? linkLabel(item.link)} ↗
+              </a>
+            )}
+          </p>
+        ) : item.source && !item.imageUrl ? (
+          <p className="fb-source">{item.source}</p>
+        ) : null}
+        </>
+      )}
       <div className="fb-react" role="group" aria-label={`Feedback on ${item.title}`}>
         {FEEDBACK_TAGS.map((t) => (
           <button

@@ -8,7 +8,7 @@ import { SiteHeader } from "@/components/site-header";
 import { isChatConfigured } from "@/lib/chat";
 import { DEMO_CHAT_README_HREF, isStaticDemo } from "@/lib/demo-mode";
 import { CHAT_COMPLETIONS_ENV } from "@/lib/env";
-import { BOARD_HREF, buildNav, deskHref, FEEDBACK_HREF, HOME_HREF, type DeskScope } from "@/lib/nav";
+import { BOARD_HREF, buildNav, deskHref, FEEDBACK_HREF, HOME_HREF, REQUIREMENTS_HREF, type DeskScope } from "@/lib/nav";
 import { displayTitle } from "@/lib/queue";
 import type { BriefRow } from "@/lib/types";
 
@@ -21,6 +21,7 @@ export function DeskFrame({
   home = false,
   board = false,
   feedback = false,
+  requirements = false,
   children,
 }: {
   email?: string | null;
@@ -30,6 +31,7 @@ export function DeskFrame({
   home?: boolean;
   board?: boolean;
   feedback?: boolean;
+  requirements?: boolean;
   children: ReactNode;
 }) {
   const current = currentId ? rows.find((r) => r.id === currentId) : undefined;
@@ -38,7 +40,7 @@ export function DeskFrame({
   return (
     <AppFrame
       header={<SiteHeader email={email} waiting={waiting} />}
-      nav={<SideNav nav={navModel} scope={scope} currentId={currentId} home={home} board={board} feedback={feedback} />}
+      nav={<SideNav nav={navModel} scope={scope} currentId={currentId} home={home} board={board} feedback={feedback} requirements={requirements} />}
       navRail={
         <>
           <Link href={HOME_HREF} className="rail-link" aria-label="Home" title="Home">
@@ -49,6 +51,9 @@ export function DeskFrame({
           </Link>
           <Link href={FEEDBACK_HREF} className="rail-link" aria-label="Feedback" title="Feedback">
             <span aria-hidden="true">✎</span>
+          </Link>
+          <Link href={REQUIREMENTS_HREF} className="rail-link" aria-label="Needs requirements" title="Needs requirements">
+            <span aria-hidden="true">?</span>
           </Link>
           <Link
             href={deskHref({ view: "waiting" })}

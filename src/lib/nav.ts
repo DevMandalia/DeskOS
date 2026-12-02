@@ -63,6 +63,8 @@ export const STATS_HREF = "/stats";
 export const CHATS_HREF = "/chats";
 /** Done since you last checked; tag and note after the fact. */
 export const FEEDBACK_HREF = "/feedback";
+/** Items with no spec yet; answer the clarifying questions. */
+export const REQUIREMENTS_HREF = "/needs-requirements";
 
 export function viewFromSlug(slug: string | null | undefined): View | null {
   const hit = (Object.entries(VIEW_SLUG) as [View, string][]).find(([, s]) => s === slug);

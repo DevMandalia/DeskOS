@@ -8,7 +8,7 @@
 export const FEEDBACK_TAGS = ["Good", "Change", "Revert", "Overkill"] as const;
 export type FeedbackTag = (typeof FEEDBACK_TAGS)[number];
 
-export const FEEDBACK_KINDS = ["night-lab", "pr", "deploy", "design", "content", "decision", "other"] as const;
+export const FEEDBACK_KINDS = ["night-lab", "pr", "deploy", "design", "content", "decision", "requirements", "other"] as const;
 export type FeedbackKind = (typeof FEEDBACK_KINDS)[number];
 
 export const FEEDBACK_KIND_LABEL: Record<FeedbackKind, string> = {
@@ -18,12 +18,37 @@ export const FEEDBACK_KIND_LABEL: Record<FeedbackKind, string> = {
   design: "Design",
   content: "Content",
   decision: "Closed decision",
+  requirements: "Needs requirements",
   other: "Done",
 };
 
 export const FEEDBACK_NOTE_MAX = 2000;
 /** With no "last checked" yet, items from the last N days count as new. */
 export const FEEDBACK_FIRST_VISIT_DAYS = 7;
+
+export const ITEM_LINK_KINDS = ["pr", "commit", "deploy", "live", "preview", "notion", "handoff", "link"] as const;
+export type ItemLinkKind = (typeof ITEM_LINK_KINDS)[number];
+
+/** A reference on the detail view. `url` is null for ids that have no URL on record (deploy ids, commit SHAs). */
+export type ItemLink = { kind: ItemLinkKind; label: string; url: string | null };
+
+/** A labelled screenshot ("Before", "After · 390"). `image` is a store key, https URL, or desk path. */
+export type ItemShot = { label: string; image: string };
+
+/**
+ * The depth behind a feed item, taken from the handoff / log row it came from.
+ * Nothing here is invented: a missing part is null or empty, and the page says "not recorded".
+ */
+export type ItemDetail = {
+  /** What was done and why, fuller than `why`. */
+  summary: string | null;
+  links: ItemLink[];
+  /** How to undo it (deploy to promote, commit to revert, …) as written in the source. */
+  revert: string | null;
+  shots: ItemShot[];
+  /** Path of the handoff / log file the item came from. */
+  handoff: string | null;
+};
 
 /** One finished piece of work. `at` is an ISO timestamp. */
 export type DoneItem = {
@@ -39,6 +64,7 @@ export type DoneItem = {
   image: string | null;
   /** Where the item came from (handoff path, FYI line, …). Plain text. */
   source: string | null;
+  detail?: ItemDetail | null;
 };
 
 export type FeedbackEntry = {
@@ -96,6 +122,33 @@ export function parseFeedbackBody(body: unknown): ParsedFeedback {
   return { ok: true, value: { itemId, tag, note } };
 }
 
+function detailFromUnknown(value: unknown): ItemDetail | null {
+  if (!value || typeof value !== "object") return null;
+  const v = value as Record<string, unknown>;
+  const str = (x: unknown, max: number): string | null => {
+    if (typeof x !== "string") return null;
+    const t = x.replace(/\s+/g, " ").trim();
+    return t ? (t.length > max ? `${t.slice(0, max - 1)}…` : t) : null;
+  };
+  const links: ItemLink[] = [];
+  for (const raw of Array.isArray(v.links) ? v.links.slice(0, 40) : []) {
+    const l = (raw ?? {}) as Record<string, unknown>;
+    const label = str(l.label, 160);
+    const url = str(l.url, 2000);
+    const kind = (ITEM_LINK_KINDS as readonly string[]).includes(l.kind as string) ? (l.kind as ItemLinkKind) : "link";
+    if (label) links.push({ kind, label, url: url && /^(https?:\/\/|\/)/.test(url) ? url : null });
+  }
+  const shots: ItemShot[] = [];
+  for (const raw of Array.isArray(v.shots) ? v.shots.slice(0, 12) : []) {
+    const sh = (raw ?? {}) as Record<string, unknown>;
+    const label = str(sh.label, 80);
+    const image = str(sh.image, 400);
+    if (label && image) shots.push({ label, image });
+  }
+  const detail: ItemDetail = { summary: str(v.summary, 1400), links, revert: str(v.revert, 800), shots, handoff: str(v.handoff, 400) };
+  return detail.summary || links.length || detail.revert || shots.length || detail.handoff ? detail : null;
+}
+
 /** Validate a DoneItem from an agent or a generated feed. Unknown kinds become "other". */
 export function doneItemFromUnknown(value: unknown): DoneItem | null {
   if (!value || typeof value !== "object") return null;
@@ -122,6 +175,7 @@ export function doneItemFromUnknown(value: unknown): DoneItem | null {
     linkLabel: str(v.linkLabel ?? v.link_label, 120),
     image: str(v.image, 400),
     source: str(v.source, 400),
+    detail: detailFromUnknown(v.detail),
   };
 }
 
