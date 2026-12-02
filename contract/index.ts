@@ -216,3 +216,14 @@ export {
   type RequirementsAnswers,
   type RequirementsItem,
 } from "./requirements";
+export {
+  emptyResearch,
+  filterResearch,
+  researchEntryFromUnknown,
+  researchFromUnknown,
+  researchOwners,
+  researchTopics,
+  sortResearch,
+  type ResearchEntry,
+  type ResearchSnapshot,
+} from "./research";

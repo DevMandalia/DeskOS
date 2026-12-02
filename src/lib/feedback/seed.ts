@@ -1,4 +1,4 @@
-import type { DoneItem, RequirementsItem } from "../../../contract";
+import type { DoneItem, RequirementsItem, ResearchEntry } from "../../../contract";
 
 /** Demo "done since you last checked" items (sample data only). */
 export function demoDoneItems(now: Date): DoneItem[] {
@@ -108,5 +108,15 @@ export function demoRequirementsItems(now: Date): RequirementsItem[] {
       ],
       at: new Date(now.getTime() - 3 * 3_600_000).toISOString(),
     },
+  ];
+}
+
+/** Demo research docs (sample data only). */
+export function demoResearch(now: Date): ResearchEntry[] {
+  const day = (ago: number) => new Date(now.getTime() - ago * 86_400_000).toISOString().slice(0, 10);
+  return [
+    { id: "demo-rs-1", date: day(2), title: "Master plan: retention research", owner: "Acme Chief of Staff", url: "https://example.com/notion/retention-plan", takeaway: "Three phases: churn audit, interviews, one experiment per month.", topic: null, master: true },
+    { id: "demo-rs-2", date: day(1), title: "Why trials convert on day 3", owner: "Acme Ops", url: "https://example.com/notion/trial-conversion", takeaway: "Users who invite a teammate by day 3 convert twice as often.", topic: "growth", master: false },
+    { id: "demo-rs-3", date: day(6), title: "Invoice tools compared", owner: "Acme Chief of Staff", url: "https://example.com/notion/invoice-tools", takeaway: "Two of five handle refunds correctly; neither is cheaper than building.", topic: "pricing", master: false },
   ];
 }

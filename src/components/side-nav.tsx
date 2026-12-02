@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { FocusToggle } from "@/components/focus-toggle";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { BATCH_HREF, BOARD_HREF, CHATS_HREF, FEEDBACK_HREF, REQUIREMENTS_HREF, HOME_HREF, REVIEW_HREF, STATS_HREF, type DeskScope, type NavModel } from "@/lib/nav";
+import { BATCH_HREF, BOARD_HREF, CHATS_HREF, FEEDBACK_HREF, REQUIREMENTS_HREF, RESEARCH_HREF, HOME_HREF, REVIEW_HREF, STATS_HREF, type DeskScope, type NavModel } from "@/lib/nav";
 
 const SETTINGS_HREF = "/settings";
 
@@ -18,6 +18,7 @@ export function SideNav({
   board = false,
   feedback = false,
   requirements = false,
+  research = false,
 }: {
   nav: NavModel;
   scope: DeskScope;
@@ -26,8 +27,9 @@ export function SideNav({
   board?: boolean;
   feedback?: boolean;
   requirements?: boolean;
+  research?: boolean;
 }) {
-  const page = home || board || feedback || requirements;
+  const page = home || board || feedback || requirements || research;
   return (
     <nav className="side-nav-inner" aria-label="Desk">
       <p className="side-brand">
@@ -63,6 +65,13 @@ export function SideNav({
           aria-current={requirements ? "page" : undefined}
         >
           <span className="side-link-name">Needs requirements</span>
+        </Link>
+        <Link
+          href={RESEARCH_HREF}
+          className={`side-link side-home side-research ${research ? "side-link-active" : ""}`}
+          aria-current={research ? "page" : undefined}
+        >
+          <span className="side-link-name">Research</span>
         </Link>
       </div>
       <div className="side-section">

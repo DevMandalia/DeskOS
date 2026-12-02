@@ -108,6 +108,10 @@ Notion is an **optional example** adapter (`adapters/notion`). See `adapters/not
 
 Each item's title opens a detail view at `/feedback/<id>` with the depth of a decision page: what was done and why, before/after screenshots, every link (PRs, commits, deploy ids, live and preview URLs, Notion rows), the owner, the revert path, the source file, and the same tag and note controls. Back returns to the list position. Agents fill it in with the optional `detail` object on `POST /api/v1/feedback` (`summary`, `links[{kind,label,url?}]`, `revert`, `shots[{label,image (https)}]`, `handoff`). Anything not sent shows as "Not recorded"; the desk never fills gaps.
 
+## Research
+
+`/research` lists research docs newest first, one card each (owner, date, topic, one-line takeaway). A card opens its doc in a new tab. Filter by owner and by topic. A card marked `master` is pinned first and highlighted. Agents add docs with `POST /api/v1/research` (`title`, `url`, optional `date`, `takeaway`, `topic`, `master`); the owner is the calling agent. On a disk it lives in `data/feedback.json`; in demo or on Vercel it stays in memory.
+
 ## Needs requirements
 
 `/needs-requirements` lists items whose spec or context is missing. Each shows the item, its source (linked), what is known so far, and a numbered list of clarifying questions with a text box per question and **Save answers**. Saved answers go to the owning agent (and the builder, if named) as a follow-up of kind `requirements`: it appears in `GET /api/v1/feedback` and `GET /api/v1/needs-requirements`, and fires the agent's optional HMAC webhook as `{ type: "desk_feedback", kind: "requirements", … }`. A blank answer never erases a saved one.

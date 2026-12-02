@@ -14,8 +14,11 @@ import {
   type RequirementsAnswers,
   type RequirementsItem,
   requirementsItemFromUnknown,
+  researchEntryFromUnknown,
+  sortResearch,
+  type ResearchEntry,
 } from "../../../contract";
-import { demoDoneItems, demoRequirementsItems } from "@/lib/feedback/seed";
+import { demoDoneItems, demoRequirementsItems, demoResearch } from "@/lib/feedback/seed";
 
 /**
  * Feedback store: done items reported by agents, the owner's tags/notes,
@@ -32,6 +35,8 @@ export type FeedbackData = {
   /** Needs requirements: items with no spec yet, and the owner's saved answers by item id. */
   requirements: RequirementsItem[];
   requirementsAnswers: Record<string, RequirementsAnswers>;
+  /** Research docs (the index page), added by agents. */
+  research: ResearchEntry[];
 };
 
 const g = globalThis as unknown as { __deskFeedback?: FeedbackData };
@@ -41,6 +46,7 @@ function fresh(): FeedbackData {
     followUps: [],
     requirements: isDemoMode() ? demoRequirementsItems(new Date()) : [],
     requirementsAnswers: {},
+    research: isDemoMode() ? demoResearch(new Date()) : [],
   };
 }
 
@@ -65,6 +71,7 @@ export async function loadFeedback(): Promise<FeedbackData> {
       followUps: Array.isArray(raw.followUps) ? raw.followUps : [],
       requirements: (raw.requirements ?? []).map(requirementsItemFromUnknown).filter((i): i is RequirementsItem => Boolean(i)),
       requirementsAnswers: raw.requirementsAnswers ?? {},
+      research: (raw.research ?? []).map(researchEntryFromUnknown).filter((e): e is ResearchEntry => Boolean(e)),
     };
   } catch {
     return fresh();
@@ -132,4 +139,16 @@ export async function saveRequirementsAnswers(answers: RequirementsAnswers, foll
   data.requirementsAnswers[answers.id] = answers;
   data.followUps.push(...followUps);
   await saveData(data);
+}
+
+export async function listResearch(): Promise<ResearchEntry[]> {
+  return sortResearch((await loadFeedback()).research);
+}
+
+/** Agents add a research doc (POST /api/v1/research). Same id replaces. */
+export async function addResearch(entry: ResearchEntry): Promise<ResearchEntry> {
+  const data = await loadFeedback();
+  data.research = [entry, ...data.research.filter((e) => e.id !== entry.id)].slice(0, 500);
+  await saveData(data);
+  return entry;
 }
