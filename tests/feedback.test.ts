@@ -117,16 +117,16 @@ describe("needs requirements", () => {
   });
 
   it("parses answers: drops blanks, rejects unknown questions and empty saves", () => {
-    expect(parseRequirementsBody({ row_id: "row-1", answers: { "1": " ncv0 ", "2": "" } }, 2)).toEqual({ ok: true, value: { id: "row-1", answers: { "1": "ncv0" } } });
+    expect(parseRequirementsBody({ row_id: "row-1", answers: { "1": " ncv0 ", "2": "" } }, 2)).toEqual({ ok: true, value: { id: "row-1", answers: { "1": "ncv0" }, analyses: [] } });
     expect(parseRequirementsBody({ row_id: "row-1", answers: { "3": "x" } }, 2).ok).toBe(false);
     expect(parseRequirementsBody({ row_id: "row-1", answers: { "1": " " } }, 2).ok).toBe(false);
     expect(parseRequirementsBody({ answers: { "1": "x" } }, 2).ok).toBe(false);
-    expect(parseRequirementsBody({ row_id: "r", answers: { "1": "x".repeat(2001) } }, 2).ok).toBe(false);
+    expect(parseRequirementsBody({ row_id: "r", answers: { "1": "x".repeat(8001) } }, 2).ok).toBe(false);
   });
 
   it("merges answers without erasing, writes a numbered note, and routes to owner then builder", () => {
     const item = requirementsItemFromUnknown(requirements)!;
-    const merged = mergeAnswers({ id: "row-1", answers: { "1": "old" }, savedAt: null }, "row-1", { "2": "new" }, new Date("2026-12-02T20:00:00Z"));
+    const merged = mergeAnswers({ id: "row-1", answers: { "1": "old" }, analyses: [], savedAt: null }, "row-1", { "2": "new" }, new Date("2026-12-02T20:00:00Z"));
     expect(merged.answers).toEqual({ "1": "old", "2": "new" });
     expect(requirementsNote(item, merged.answers)).toBe("Q1 Which lab? A: old | Q2 What question? A: new");
     expect(requirementsRecipients(item)).toEqual(["Owner", "Builder"]);

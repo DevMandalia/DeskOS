@@ -5159,3 +5159,16 @@ html[data-theme="dark"] .decision-object .verdict-next {
 .rs-link .fb-title, .rs-link .fb-why { overflow-wrap: anywhere; }
 .rs-master { border-color: var(--accent); box-shadow: inset 4px 0 0 var(--accent); }
 .rs-pin { color: var(--accent); font-weight: 600; }
+
+/* Past analyses on a Needs requirements item */
+.sc-analyses { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+.sc-hint { margin: 0; font-size: 14px; color: var(--text-muted); }
+.sc-analysis-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.sc-analysis { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-md, 12px); }
+.sc-analysis-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.sc-url { flex: 1 1 180px; min-width: 0; width: auto; height: 44px; min-height: 44px; padding: 0 12px; resize: none; }
+.sc-label { font: inherit; font-size: 15px; min-height: 44px; padding: 0 10px; border: 1px solid var(--border); border-radius: var(--radius-md, 12px); background: transparent; color: var(--text); }
+.sc-file { font-size: 14px; color: var(--text-muted); }
+.sc-file input { display: block; margin-top: 4px; }
+.sc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+@media (max-width: 640px) { .sc-analysis-row { flex-direction: column; align-items: stretch; } }

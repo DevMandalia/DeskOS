@@ -6,8 +6,25 @@
  */
 
 export const REQUIREMENTS_STATUS = "Needs requirements";
-export const REQUIREMENTS_ANSWER_MAX = 2000;
-export const REQUIREMENTS_QUESTIONS_MAX = 12;
+export const REQUIREMENTS_ANSWER_MAX = 8000;
+export const REQUIREMENTS_QUESTIONS_MAX = 20;
+export const ANALYSIS_MAX = 5;
+export const ANALYSIS_NOTE_MAX = 400;
+export const ANALYSIS_LABELS = ["win", "loss"] as const;
+export type AnalysisLabel = (typeof ANALYSIS_LABELS)[number];
+export const REQUIREMENTS_UPLOAD_MAX = 10 * 1024 * 1024;
+
+/** A past analysis: a link and/or a private upload, optional win/loss label and note. */
+export type AnalysisRef = {
+  id: string;
+  url: string | null;
+  /** Private store key under desk-feedback/requirements/uploads/<item>/. */
+  file: string | null;
+  fileName: string | null;
+  label: AnalysisLabel | null;
+  note: string;
+};
+
 
 export type RequirementsItem = {
   /** Desk row id (Notion page id) or any stable id. */
@@ -25,12 +42,15 @@ export type RequirementsItem = {
   known: string[];
   /** Clarifying questions, in order (numbered 1..n on the page). */
   questions: string[];
+  /** Show the 3–5 past-analyses field (links or uploads). */
+  askAnalyses: boolean;
   at: string;
 };
 
 export type RequirementsAnswers = {
   id: string;
   answers: Record<string, string>;
+  analyses: AnalysisRef[];
   savedAt: string | null;
 };
 
@@ -54,7 +74,7 @@ export function requirementsItemFromUnknown(value: unknown): RequirementsItem | 
   const owner = clean(v.owner, 60);
   const list = (x: unknown, n: number, max: number) =>
     Array.isArray(x) ? x.map((q) => clean(q, max)).filter((q): q is string => Boolean(q)).slice(0, n) : [];
-  const questions = list(v.questions, REQUIREMENTS_QUESTIONS_MAX, 400);
+  const questions = list(v.questions, REQUIREMENTS_QUESTIONS_MAX, 500);
   if (!id || !title || !owner || questions.length === 0) return null;
   const at = clean(v.at, 40);
   return {
@@ -66,12 +86,40 @@ export function requirementsItemFromUnknown(value: unknown): RequirementsItem | 
     sourceUrl: safeUrl(v.sourceUrl ?? v.source_url),
     known: list(v.known, 20, 400),
     questions,
+    askAnalyses: v.askAnalyses === true,
     at: at && !Number.isNaN(Date.parse(at)) ? new Date(Date.parse(at)).toISOString() : new Date(0).toISOString(),
   };
 }
 
+
+export function analysisFromUnknown(value: unknown): AnalysisRef | null {
+  if (!value || typeof value !== "object") return null;
+  const v = value as Record<string, unknown>;
+  const id = clean(v.id, 80);
+  const url = safeUrl(v.url);
+  const file = clean(v.file, 400);
+  const fileName = clean(v.fileName ?? v.file_name, 200);
+  if (!id || (!url && !file)) return null;
+  if (file && !/^desk-feedback\/requirements\/uploads\/[\w./-]+$/.test(file)) return null;
+  const label = typeof v.label === "string" && (ANALYSIS_LABELS as readonly string[]).includes(v.label) ? (v.label as AnalysisLabel) : null;
+  return { id, url, file, fileName, label, note: clean(v.note, ANALYSIS_NOTE_MAX) ?? "" };
+}
+
+export function parseAnalyses(raw: unknown): { ok: true; value: AnalysisRef[] } | { ok: false; error: string; field: string } {
+  if (raw == null) return { ok: true, value: [] };
+  if (!Array.isArray(raw)) return { ok: false, error: "analyses must be a list", field: "analyses" };
+  if (raw.length > ANALYSIS_MAX) return { ok: false, error: `at most ${ANALYSIS_MAX} past analyses`, field: "analyses" };
+  const out: AnalysisRef[] = [];
+  for (const [i, item] of raw.entries()) {
+    const a = analysisFromUnknown(item);
+    if (!a) return { ok: false, error: `analysis ${i + 1} needs a link or an upload`, field: "analyses" };
+    out.push(a);
+  }
+  return { ok: true, value: out };
+}
+
 export type ParsedRequirementsBody =
-  | { ok: true; value: { id: string; answers: Record<string, string> } }
+  | { ok: true; value: { id: string; answers: Record<string, string>; analyses: AnalysisRef[] } }
   | { ok: false; error: string; field: string };
 
 /** POST body: `{ row_id, answers: { "1": "text", … } }`. Blank answers are dropped; at least one is needed. */
@@ -90,21 +138,28 @@ export function parseRequirementsBody(body: unknown, questionCount: number): Par
     if (text.length > REQUIREMENTS_ANSWER_MAX) return { ok: false, error: `answer ${k} is over ${REQUIREMENTS_ANSWER_MAX} characters`, field: "answers" };
     if (text) answers[String(n)] = text;
   }
-  if (Object.keys(answers).length === 0) return { ok: false, error: "answer at least one question", field: "answers" };
-  return { ok: true, value: { id, answers } };
+  const analyses = parseAnalyses(b.analyses);
+  if (!analyses.ok) return analyses;
+  if (Object.keys(answers).length === 0 && analyses.value.length === 0) return { ok: false, error: "answer at least one question or add a past analysis", field: "answers" };
+  return { ok: true, value: { id, answers, analyses: analyses.value } };
 }
 
 /** Merge new answers over saved ones (a blank never erases a saved answer). */
-export function mergeAnswers(saved: RequirementsAnswers | null, id: string, answers: Record<string, string>, now: Date): RequirementsAnswers {
-  return { id, answers: { ...(saved?.answers ?? {}), ...answers }, savedAt: now.toISOString() };
+export function mergeAnswers(saved: RequirementsAnswers | null, id: string, answers: Record<string, string>, now: Date, analyses?: AnalysisRef[]): RequirementsAnswers {
+  return { id, answers: { ...(saved?.answers ?? {}), ...answers }, analyses: analyses ?? saved?.analyses ?? [], savedAt: now.toISOString() };
 }
 
 /** The follow-up note: every question with its answer, one per line. */
-export function requirementsNote(item: RequirementsItem, answers: Record<string, string>): string {
-  return item.questions
+export function requirementsNote(item: RequirementsItem, answers: Record<string, string>, analyses: AnalysisRef[] = []): string {
+  const qs = item.questions
     .map((q, i) => (answers[String(i + 1)] ? `Q${i + 1} ${q} A: ${answers[String(i + 1)]}` : null))
-    .filter((l): l is string => Boolean(l))
-    .join(" | ");
+    .filter((l): l is string => Boolean(l));
+  const as = analyses.map((a, i) => {
+    const kind = a.label ? a.label : "analysis";
+    const ref = a.url ?? (a.fileName ? `upload: ${a.fileName}` : a.file);
+    return `Analysis ${i + 1} (${kind}): ${ref}${a.note ? ` — ${a.note}` : ""}`;
+  });
+  return [...qs, ...as].join(" | ");
 }
 
 /** Agents to notify: the owner, then the builder when different. */

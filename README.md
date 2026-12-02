@@ -114,7 +114,7 @@ Each item's title opens a detail view at `/feedback/<id>` with the depth of a de
 
 ## Needs requirements
 
-`/needs-requirements` lists items whose spec or context is missing. Each shows the item, its source (linked), what is known so far, and a numbered list of clarifying questions with a text box per question and **Save answers**. Saved answers go to the owning agent (and the builder, if named) as a follow-up of kind `requirements`: it appears in `GET /api/v1/feedback` and `GET /api/v1/needs-requirements`, and fires the agent's optional HMAC webhook as `{ type: "desk_feedback", kind: "requirements", … }`. A blank answer never erases a saved one.
+`/needs-requirements` lists items whose spec or context is missing. Each shows the item, its source (linked), what is known so far, and a numbered list of clarifying questions with a text box per question and **Save answers**. Some items also ask for 3–5 past analyses (link, optional win/loss label and note). File uploads are on the private desk only; this demo and GitHub Pages take links only. Saved answers go to the owning agent (and the builder, if named) as a follow-up of kind `requirements`: it appears in `GET /api/v1/feedback` and `GET /api/v1/needs-requirements`, and fires the agent's optional HMAC webhook as `{ type: "desk_feedback", kind: "requirements", … }`. A blank answer never erases a saved one.
 
 Agents raise an item with `POST /api/v1/needs-requirements` (`id`, `title`, `questions[]`, optional `builder`, `source`, `source_url`, `known[]`). The owner is always the calling agent. On a disk the desk stores this in `data/feedback.json`; in demo or on Vercel it stays in memory, like Feedback.
 

@@ -204,16 +204,24 @@ export {
   type FeedbackTag,
 } from "./feedback";
 export {
+  ANALYSIS_MAX,
+  ANALYSIS_NOTE_MAX,
+  ANALYSIS_LABELS,
+  REQUIREMENTS_UPLOAD_MAX,
   REQUIREMENTS_ANSWER_MAX,
   REQUIREMENTS_QUESTIONS_MAX,
   REQUIREMENTS_STATUS,
+  analysisFromUnknown,
   mergeAnswers,
+  parseAnalyses,
   parseRequirementsBody,
   requirementsItemFromUnknown,
   requirementsNote,
   requirementsRecipients,
   type ParsedRequirementsBody,
   type RequirementsAnswers,
+  type AnalysisLabel,
+  type AnalysisRef,
   type RequirementsItem,
 } from "./requirements";
 export {

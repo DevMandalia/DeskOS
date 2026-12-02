@@ -25,8 +25,8 @@ export async function POST(request: Request) {
   if (!parsed.ok) return NextResponse.json({ error: parsed.error, field: parsed.field }, { status: 400 });
 
   const now = new Date();
-  const merged = mergeAnswers(hit.saved, item.id, parsed.value.answers, now);
-  const note = requirementsNote(item, parsed.value.answers);
+  const merged = mergeAnswers(hit.saved, item.id, parsed.value.answers, now, parsed.value.analyses);
+  const note = requirementsNote(item, parsed.value.answers, parsed.value.analyses);
   const followUps: FeedbackFollowUp[] = requirementsRecipients(item).map((bot) => ({
     id: `${now.toISOString().replace(/[:.]/g, "-")}-requirements-${item.id.slice(0, 8)}-${bot.toLowerCase().replace(/\W+/g, "")}`,
     itemId: `requirements-${item.id}`,

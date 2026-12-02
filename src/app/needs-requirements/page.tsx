@@ -24,7 +24,7 @@ export default async function RequirementsPage() {
               : `${cards.length} ${cards.length === 1 ? "item has" : "items have"} no spec yet. Answer what you can; the owner gets it.`}
           </p>
         </header>
-        <RequirementsList cards={cards} />
+        <RequirementsList cards={cards} allowUploads={false} />
       </div>
     </DeskFrame>
   );
