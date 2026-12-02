@@ -109,38 +109,6 @@ export function demoRequirementsItems(now: Date): RequirementsItem[] {
       at: new Date(now.getTime() - 3 * 3_600_000).toISOString(),
       askAnalyses: false,
     },
-    {
-      id: "42af8d02d51b81ec9518e43b5f535b05",
-      title: "Devaang's trading methodology (futures program)",
-      owner: "Trader",
-      builder: "Coder",
-      source: "Analyst interview handoff, 2026-12-02",
-      sourceUrl: "https://app.notion.com/p/42af8d02d51b81ec9518e43b5f535b05",
-      known: [
-        "A component of the DSKY futures strategy: a one-pager of Devaang's methodology.",
-        "The 14 questions keep the wording and order from the Analyst interview handoff.",
-        "Past analyses: 3–5 wins and losses as links (file uploads are on the private desk only).",
-        "Trader owns the spec; Coder builds. The Trader risk doc stays on the Research index.",
-      ],
-      questions: [
-        "Which markets do you actually analyse (gold, oil, BTC, index, single stocks like NVDA)? Any you avoid?",
-        "What's your typical holding period: hours, days, weeks, months?",
-        "What fundamental inputs move your view (e.g. Fed/rates, earnings, supply data like EIA/OPEC, ETF flows, positioning/COT, news)? Which 2–3 matter most?",
-        "How do you turn that into a direction call: bullish/bearish/neutral, or a conviction score? How often does the view change?",
-        "When fundamentals and the chart disagree, which wins?",
-        "Which indicators and settings do you use (e.g. moving averages and lengths, RSI, volume profile, trendlines, support/resistance, patterns)? Which timeframes?",
-        "What exactly is an entry trigger for you? Describe one recent trade step by step.",
-        "Where does the stop go, and how do you exit a winner (target, trailing, time, fundamental change)?",
-        "Do you size differently by conviction? How much would you risk per idea?",
-        "Can you share 3–5 past analyses (wins AND losses) with dates, ideally TradingView links or screenshots made at the time?",
-        "Do you keep any log of calls? Roughly what hit rate and win/loss size do you think you have?",
-        "Which parts feel like rules you'd always follow, and which are pure judgement?",
-        "Would you log calls forward in a simple form (date/time, market, direction, horizon, conviction 1–5, invalidation level) before acting, so we can test them without hindsight?",
-        "Should your view act as a veto/filter on systematic signals, a sizing tilt, or a standalone signal?",
-      ],
-      askAnalyses: true,
-      at: now.toISOString(),
-    },
   ];
 }
 
