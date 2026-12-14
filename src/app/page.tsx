@@ -34,6 +34,7 @@ import { listOwnerRows } from "@/lib/owner-rows";
 import { demoDecisions } from "@/lib/seed";
 import { requireUser } from "@/lib/session";
 import { raisedByLabel } from "@/lib/agent-ref";
+import { StatusPill } from "@/components/status-pill";
 
 const HOME_SCOPE: DeskScope = { area: null, view: "waiting", includeDone: false };
 
@@ -259,7 +260,10 @@ export default async function HomePage({
                   >
                     <span className="home-item-title">{displayTitle(row.item)}</span>
                     <span className="home-item-meta">
-                      {STATUS_WORD[row.status ?? ""] ?? row.status ?? "No status"} ·{" "}
+                      <StatusPill
+                        status={row.status}
+                        label={STATUS_WORD[row.status ?? ""] ?? row.status ?? "No status"}
+                      />{" "}·{" "}
                       {cardAge({ ...row, status: "In flight" }, now)}
                     </span>
                   </Link>

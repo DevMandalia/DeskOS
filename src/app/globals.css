@@ -5172,3 +5172,57 @@ html[data-theme="dark"] .decision-object .verdict-next {
 .sc-file input { display: block; margin-top: 4px; }
 .sc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 @media (max-width: 640px) { .sc-analysis-row { flex-direction: column; align-items: stretch; } }
+
+/* Colors v2 V3: status pills go neutral (neutral-pill bg + text-2) with one 7px saturated dot per status. */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--neutral-pill);
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.status-dot {
+  display: inline-block;
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--status-dot, var(--text-2));
+}
+.status-pill[data-status="done"] { --status-dot: var(--st-done); }
+.status-pill[data-status="waiting"] { --status-dot: var(--st-wait); }
+.status-pill[data-status="failed"] { --status-dot: var(--st-fail); }
+.status-pill[data-status="info"] { --status-dot: var(--st-info); }
+.status-pill[data-status="local"] { --status-dot: var(--st-local); }
+
+/* Existing status badges and the live Done pill follow V3. */
+.badge,
+.pill.pill-live {
+  gap: 6px;
+  background: var(--neutral-pill);
+  border-color: transparent;
+  color: var(--neutral-pill-text);
+}
+.badge::before,
+.pill.pill-live::before {
+  content: "";
+  display: inline-block;
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-2);
+}
+.badge-done::before,
+.pill.pill-live::before { background: var(--st-done); }
+.badge-flight::before { background: var(--st-info); }
+.badge-parked::before { background: var(--st-local); }
+.badge-wait::before { background: var(--st-wait); }
+.badge-declined::before { background: var(--st-fail); }

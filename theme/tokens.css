@@ -1,4 +1,5 @@
 /* Desk D2 Light and Object. Canonical theme tokens for DeskOS and the private desk. */
+/* Colors v2 V1: near-duplicate role tokens become aliases (designs/elements/colors-v2/spec.md). Light 23 -> 19 hexes; dark adds --raised #1D1F23. */
 /* Light is default. Dark is html[data-theme=dark] or prefers-color-scheme (when not forced light). */
 
 :root {
@@ -82,7 +83,7 @@
 
   --bg: #F4F4EF;
   --surface: #FFFFFF;
-  --surface-2: #F7F7F3;
+  --surface-2: var(--bg);
   --surface-sunken: #EFEFE9;
   --border: #E6E6DF;
   --border-strong: #D4D4CB;
@@ -92,10 +93,10 @@
   --accent: #278552;
   --accent-hover: #1E6B46;
   --accent-soft: #E5F4EB;
-  --on-accent: #FFFFFF;
-  --object: #141414;
+  --on-accent: var(--surface);
+  --object: var(--text);
   --object-2: #26262A;
-  --on-object: #FFFFFF;
+  --on-object: var(--surface);
   --on-object-muted: #A3A3A0;
   --warn: #946318;
   --warn-soft: #FAF0DD;
@@ -103,16 +104,23 @@
   --danger-soft: #F8E6E0;
   --info: #4C6684;
   --info-soft: #E7EDF3;
-  --neutral-pill: #EFEFE9;
-  --neutral-pill-text: #55554F;
-  --on-accent-soft: #257B4C;
-  --focus: #278552;
+  --neutral-pill: var(--surface-sunken);
+  --neutral-pill-text: var(--text-2);
+  --on-accent-soft: var(--accent-hover);
+  --focus: var(--accent);
   --shadow-shell: 0 1px 2px rgba(20, 20, 20, 0.04), 0 8px 24px rgba(20, 20, 20, 0.05);
   --shadow-card: 0 1px 2px rgba(20, 20, 20, 0.05), 0 2px 8px rgba(20, 20, 20, 0.04);
+
+  /* Colors v2 V3: saturated status hues, used only for the dot on neutral status pills. */
+  --st-done: #278552;
+  --st-wait: #B07600;
+  --st-fail: #D2401F;
+  --st-info: #2F6FD0;
+  --st-local: #7A5AD8;
   --shadow-object: 0 12px 32px rgba(20, 20, 20, 0.18);
   --shadow-pop: 0 16px 40px rgba(20, 20, 20, 0.14);
-  --selected: #ecece4;
-  --hover: #f1f1eb;
+  --selected: var(--surface-sunken);
+  --hover: var(--surface-sunken);
 
   /* Canonical aliases used by tests and older CSS. */
   --accent-contrast: var(--on-accent);
@@ -180,8 +188,9 @@ html[data-theme="dark"],
 [data-theme="dark"] {
   --bg: #0E0F11;
   --surface: #17181B;
-  --surface-2: #1D1E22;
-  --surface-sunken: #121316;
+  --surface-2: var(--raised);
+  --surface-sunken: var(--bg);
+  --raised: #1D1F23;
   --border: #26272C;
   --border-strong: #34363C;
   --text: #F2F2EF;
@@ -190,10 +199,10 @@ html[data-theme="dark"],
   --accent: #3DBA76;
   --accent-hover: #4FC985;
   --accent-soft: #16301F;
-  --on-accent: #0B0C0D;
-  --object: #F4F4EF;
+  --on-accent: var(--bg);
+  --object: var(--text);
   --object-2: #E4E4DE;
-  --on-object: #141414;
+  --on-object: var(--bg);
   --on-object-muted: #5E5E58;
   --warn: #DDA64F;
   --warn-soft: #2D2312;
@@ -201,16 +210,21 @@ html[data-theme="dark"],
   --danger-soft: #331814;
   --info: #93AACA;
   --info-soft: #19212C;
-  --neutral-pill: #121316;
-  --neutral-pill-text: #B4B4AE;
-  --on-accent-soft: #3DBA76;
-  --focus: #3DBA76;
+  --neutral-pill: var(--border);
+  --neutral-pill-text: var(--text-2);
+  --on-accent-soft: var(--accent);
+  --focus: var(--accent);
   --shadow-shell: 0 0 0 1px rgba(255, 255, 255, 0.04);
   --shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.05);
   --shadow-object: 0 12px 32px rgba(0, 0, 0, 0.5);
   --shadow-pop: 0 16px 40px rgba(0, 0, 0, 0.55);
-  --selected: #26282E;
-  --hover: #1F2024;
+  --st-done: #3DBA76;
+  --st-wait: #E8AE3A;
+  --st-fail: #F2704B;
+  --st-info: #5C9CF2;
+  --st-local: #A68CF5;
+  --selected: var(--border);
+  --hover: var(--raised);
   --scrim: rgba(10, 9, 7, 0.55);
   color-scheme: dark;
 }
@@ -219,8 +233,9 @@ html[data-theme="dark"],
   :root:not([data-theme="light"]) {
     --bg: #0E0F11;
     --surface: #17181B;
-    --surface-2: #1D1E22;
-    --surface-sunken: #121316;
+    --surface-2: var(--raised);
+    --surface-sunken: var(--bg);
+    --raised: #1D1F23;
     --border: #26272C;
     --border-strong: #34363C;
     --text: #F2F2EF;
@@ -229,10 +244,10 @@ html[data-theme="dark"],
     --accent: #3DBA76;
     --accent-hover: #4FC985;
     --accent-soft: #16301F;
-    --on-accent: #0B0C0D;
-    --object: #F4F4EF;
+    --on-accent: var(--bg);
+    --object: var(--text);
     --object-2: #E4E4DE;
-    --on-object: #141414;
+    --on-object: var(--bg);
     --on-object-muted: #5E5E58;
     --warn: #DDA64F;
     --warn-soft: #2D2312;
@@ -240,16 +255,21 @@ html[data-theme="dark"],
     --danger-soft: #331814;
     --info: #93AACA;
     --info-soft: #19212C;
-    --neutral-pill: #121316;
-    --neutral-pill-text: #B4B4AE;
-    --on-accent-soft: #3DBA76;
-    --focus: #3DBA76;
+    --neutral-pill: var(--border);
+    --neutral-pill-text: var(--text-2);
+    --on-accent-soft: var(--accent);
+    --focus: var(--accent);
     --shadow-shell: 0 0 0 1px rgba(255, 255, 255, 0.04);
     --shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.05);
     --shadow-object: 0 12px 32px rgba(0, 0, 0, 0.5);
     --shadow-pop: 0 16px 40px rgba(0, 0, 0, 0.55);
-    --selected: #26282E;
-    --hover: #1F2024;
+    --st-done: #3DBA76;
+    --st-wait: #E8AE3A;
+    --st-fail: #F2704B;
+    --st-info: #5C9CF2;
+    --st-local: #A68CF5;
+    --selected: var(--border);
+    --hover: var(--raised);
     --scrim: rgba(10, 9, 7, 0.55);
     color-scheme: dark;
   }
